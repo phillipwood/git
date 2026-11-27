@@ -47,11 +47,43 @@ void sq_quote_buf(struct strbuf *dst, const char *src)
 	free(to_free);
 }
 
+static bool needs_sq_quote(char c)
+{
+	if (isalnum(c) || (unsigned char)c > 0x7f)
+		return false;
+
+	switch (c) {
+	case '+':
+	case '-':
+	case '.':
+	case '/':
+	case ':':
+	case '=':
+	case '@':
+	case '_':
+	case '^':
+		return false;
+	default:
+		return true;
+	}
+}
+
+static void append(struct strbuf *dst, const char *begin, const char *end,
+		   bool quote_it)
+{
+	if (end > begin) {
+		if (quote_it)
+			strbuf_addch(dst, '\'');
+		strbuf_add(dst, begin, end - begin);
+		if (quote_it)
+			strbuf_addch(dst, '\'');
+	}
+}
+
 void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 {
-	static const char ok_punct[] = "+,-./:=@_^";
+	bool quote_it = false;
 	const char *p;
-
 	/* Avoid losing a zero-length string by adding '' */
 	if (!*src) {
 		strbuf_addstr(dst, "''");
@@ -59,14 +91,17 @@ void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 	}
 
 	for (p = src; *p; p++) {
-		if (!isalnum(*p) && !strchr(ok_punct, *p)) {
-			sq_quote_buf(dst, src);
-			return;
+		if (need_bs_quote(*p)) {
+			append(dst, src, p, quote_it);
+			strbuf_addch(dst, '\\');
+			strbuf_addch(dst, *p);
+			src = p + 1;
+			quote_it = false;
+		} else if (!quote_it && needs_sq_quote(*p)) {
+			quote_it = true;
 		}
 	}
-
-	/* if we get here, we did not need quoting */
-	strbuf_addstr(dst, src);
+	append(dst, src, p, quote_it);
 }
 
 void sq_quotef(struct strbuf *dst, const char *fmt, ...)
