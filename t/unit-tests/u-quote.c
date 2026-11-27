@@ -46,6 +46,10 @@ void test_quote__sq_quote_buf_pretty(void)
 		{ "_", "_" },
 		{ "^", "^" },
 		{ "x=a b", "x='a b'" },
+		{ "~git", "'~git'" },
+		{ "--foo=~git", "--foo='~git'" },
+		{ "--foo=bar:~git", "--foo='bar:~git'" },
+		{ "--foo=git~", "--foo=git~" },
 	};
 	struct strbuf buf = STRBUF_INIT;
 

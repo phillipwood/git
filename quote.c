@@ -47,12 +47,14 @@ void sq_quote_buf(struct strbuf *dst, const char *src)
 	free(to_free);
 }
 
-static bool needs_sq_quote(char c)
+static bool needs_sq_quote(char c, char last)
 {
 	if (isalnum(c) || (unsigned char)c > 0x7f)
 		return false;
 
 	switch (c) {
+	case '~':
+		return last == ':' || last == '='; /* Prevent tilde expansion */
 	case ',':
 	case '%':
 	case '+':
@@ -107,7 +109,7 @@ void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 			strbuf_addch(dst, *p);
 			src = p + 1;
 			quote_it = false;
-		} else if (!quote_it && needs_sq_quote(*p)) {
+		} else if (!quote_it && needs_sq_quote(*p, last)) {
 			quote_it = true;
 		}
 		last = *p;
