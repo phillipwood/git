@@ -47,19 +47,23 @@ void sq_quote_buf(struct strbuf *dst, const char *src)
 	free(to_free);
 }
 
-static bool needs_sq_quote(char c, char last)
+static bool needs_sq_quote(char c, char last, unsigned brace)
 {
 	if (isalnum(c) || (unsigned char)c > 0x7f)
 		return false;
 
 	switch (c) {
+	case ',':
+		return brace > 0; /* Prevent brace expansion */
+	case '.':
+		return brace > 0 && last == '.'; /* Prevent {1..4} expansion */
+	case '}':
+		return !brace; /* Quote unpaired '}' */
 	case '~':
 		return last == ':' || last == '='; /* Prevent tilde expansion */
-	case ',':
 	case '%':
 	case '+':
 	case '-':
-	case '.':
 	case '/':
 	case ':':
 	case '=':
@@ -87,6 +91,7 @@ static void append(struct strbuf *dst, const char *begin, const char *end,
 void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 {
 	bool quote_it = false, seen_equals = false;
+	unsigned brace = 0;
 	const char *p;
 	char last = '=';
 	/* Avoid losing a zero-length string by adding '' */
@@ -104,16 +109,25 @@ void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 			seen_equals = true;
 		}
 		if (need_bs_quote(*p)) {
+			if (brace)
+				quote_it = true;
 			append(dst, src, p, quote_it);
 			strbuf_addch(dst, '\\');
 			strbuf_addch(dst, *p);
 			src = p + 1;
-			quote_it = false;
-		} else if (!quote_it && needs_sq_quote(*p, last)) {
+			if (!brace)
+				quote_it = false;
+		} else if (*p == '{') {
+			brace++;
+		} else if (*p == '}' && brace) {
+			brace--;
+		} else if (!quote_it && needs_sq_quote(*p, last, brace)) {
 			quote_it = true;
 		}
 		last = *p;
 	}
+	if (brace && !quote_it)
+		quote_it = true; /* Quote unpaired '{' */
 	append(dst, src, p, quote_it);
 }
 

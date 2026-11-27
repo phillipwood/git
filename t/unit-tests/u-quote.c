@@ -50,6 +50,17 @@ void test_quote__sq_quote_buf_pretty(void)
 		{ "--foo=~git", "--foo='~git'" },
 		{ "--foo=bar:~git", "--foo='bar:~git'" },
 		{ "--foo=git~", "--foo=git~" },
+		{ "{}", "{}" },
+		{ "{{}", "'{{}'" },
+		{ "{}{", "'{}{'" },
+		{ "{}}", "'{}}'" },
+		{ "}{}", "'}{}'" },
+		{ "{a,b}", "'{a,b}'"},
+		{ "{a..b}", "'{a..b}'"},
+		{ "{ab}", "{ab}" },
+		{ "a{x}!b c", "a{x}\\!'b c'" },
+		/* Both sides of "{...}" are quoted if "..." needs to be BS quoted */
+		{ "a{!'}b c", "'a{'\\!\\''}b c'" },
 	};
 	struct strbuf buf = STRBUF_INIT;
 
