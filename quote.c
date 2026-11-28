@@ -47,7 +47,7 @@ void sq_quote_buf(struct strbuf *dst, const char *src)
 	free(to_free);
 }
 
-static bool needs_sq_quote(char c, char last, unsigned brace)
+static bool needs_sq_quote(char c, char last, char next, unsigned brace)
 {
 	if (isalnum(c) || (unsigned char)c > 0x7f)
 		return false;
@@ -61,12 +61,14 @@ static bool needs_sq_quote(char c, char last, unsigned brace)
 		return !brace; /* Quote unpaired '}' */
 	case '~':
 		return last == ':' || last == '='; /* Prevent tilde expansion */
+	case '=':
+		/* Prevent zsh equals expansion */
+		return next && (last == ':' || last == '=');
 	case '%':
 	case '+':
 	case '-':
 	case '/':
 	case ':':
-	case '=':
 	case '@':
 	case '_':
 	case '^':
@@ -121,7 +123,13 @@ void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 			brace++;
 		} else if (*p == '}' && brace) {
 			brace--;
-		} else if (!quote_it && needs_sq_quote(*p, last, brace)) {
+		} else if (!quote_it &&
+			   needs_sq_quote(*p, last, *(p + 1), brace)) {
+			if (*p == '=') {
+				/* Do not quote LHS of assignment */
+				append(dst, src, p, quote_it);
+				src = p;
+			}
 			quote_it = true;
 		}
 		last = *p;
