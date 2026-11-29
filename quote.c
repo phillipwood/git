@@ -53,6 +53,8 @@ static bool needs_sq_quote(char c)
 		return false;
 
 	switch (c) {
+	case ',':
+	case '%':
 	case '+':
 	case '-':
 	case '.':
