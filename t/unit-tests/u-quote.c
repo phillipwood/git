@@ -45,6 +45,7 @@ void test_quote__sq_quote_buf_pretty(void)
 		{ "@", "@" },
 		{ "_", "_" },
 		{ "^", "^" },
+		{ "x=a b", "x='a b'" },
 	};
 	struct strbuf buf = STRBUF_INIT;
 

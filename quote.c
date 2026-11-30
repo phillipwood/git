@@ -84,8 +84,9 @@ static void append(struct strbuf *dst, const char *begin, const char *end,
 
 void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 {
-	bool quote_it = false;
+	bool quote_it = false, seen_equals = false;
 	const char *p;
+	char last = '=';
 	/* Avoid losing a zero-length string by adding '' */
 	if (!*src) {
 		strbuf_addstr(dst, "''");
@@ -93,6 +94,13 @@ void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 	}
 
 	for (p = src; *p; p++) {
+		if (*p == '=') {
+			if (!quote_it && !seen_equals && last != '=') {
+				append(dst, src, p + 1, quote_it);
+				src = p + 1;
+			}
+			seen_equals = true;
+		}
 		if (need_bs_quote(*p)) {
 			append(dst, src, p, quote_it);
 			strbuf_addch(dst, '\\');
@@ -102,6 +110,7 @@ void sq_quote_buf_pretty(struct strbuf *dst, const char *src)
 		} else if (!quote_it && needs_sq_quote(*p)) {
 			quote_it = true;
 		}
+		last = *p;
 	}
 	append(dst, src, p, quote_it);
 }
