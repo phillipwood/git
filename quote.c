@@ -71,7 +71,6 @@ static bool needs_sq_quote(char c, char last, char next, unsigned brace)
 	case ':':
 	case '@':
 	case '_':
-	case '^':
 		return false;
 	default:
 		return true;
