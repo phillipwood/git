@@ -1,4 +1,4 @@
-#include "unit-test.h"
+#include "u-ctype.h"
 
 #define TEST_CHAR_CLASS(class, string) do { \
 	size_t len = ARRAY_SIZE(string) - 1 + \

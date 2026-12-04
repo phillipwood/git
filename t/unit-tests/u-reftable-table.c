@@ -1,4 +1,4 @@
-#include "unit-test.h"
+#include "u-reftable-table.h"
 #include "lib-reftable.h"
 #include "reftable/basics.h"
 #include "reftable/block.h"

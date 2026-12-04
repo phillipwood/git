@@ -6,7 +6,7 @@
   https://developers.google.com/open-source/licenses/bsd
 */
 
-#include "unit-test.h"
+#include "u-reftable-record.h"
 #include "lib-reftable.h"
 #include "reftable/basics.h"
 #include "reftable/constants.h"

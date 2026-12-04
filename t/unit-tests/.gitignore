@@ -1,3 +1,4 @@
 /bin
 /clar.suite
-/clar-decls.h
+/u-*.h
+/*.h.stamp

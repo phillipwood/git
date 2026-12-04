@@ -6,7 +6,7 @@ license that can be found in the LICENSE file or at
 https://developers.google.com/open-source/licenses/bsd
 */
 
-#include "unit-test.h"
+#include "u-reftable-tree.h"
 #include "reftable/tree.h"
 
 static int t_compare(const void *a, const void *b)
