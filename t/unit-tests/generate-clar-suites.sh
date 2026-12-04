@@ -2,12 +2,12 @@
 
 if test $# -lt 2
 then
-	echo "USAGE: $0 <CLAR_DECLS_H> <OUTPUT>" 2>&1
+	echo "USAGE: $0 <OUTPUT> <UNIT-TEST-HEADERS> " 2>&1
 	exit 1
 fi
 
-CLAR_DECLS_H="$1"
-OUTPUT="$2"
+OUTPUT="$1"
+shift
 
 awk '
 	function add_suite(suite, initialize, cleanup, count) {
@@ -24,6 +24,10 @@ awk '
 
 	BEGIN {
 		suites = "static struct clar_suite _clar_suites[] = {\n"
+	}
+
+	/^ *[\/#]/ {
+		next
 	}
 
 	{
@@ -60,4 +64,4 @@ awk '
 		print "static const size_t _clar_suite_count = " suite_count ";"
 		print "static const size_t _clar_callback_count = " callback_count ";"
 	}
-' "$CLAR_DECLS_H" >"$OUTPUT"
+' "$@" >"$OUTPUT"

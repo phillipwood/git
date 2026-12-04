@@ -1,6 +1,6 @@
 #define USE_THE_REPOSITORY_VARIABLE
 
-#include "unit-test.h"
+#include "u-oid-array.h"
 #include "lib-oid.h"
 #include "oid-array.h"
 #include "hex.h"

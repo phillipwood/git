@@ -1,4 +1,4 @@
-#include "unit-test.h"
+#include "u-strbuf.h"
 #include "strbuf.h"
 
 /* wrapper that supplies tests with an empty, initialized strbuf */

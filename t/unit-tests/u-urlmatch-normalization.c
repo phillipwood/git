@@ -1,4 +1,4 @@
-#include "unit-test.h"
+#include "u-urlmatch-normalization.h"
 #include "urlmatch.h"
 
 static void check_url_normalizable(const char *url, unsigned int normalizable)

@@ -6,7 +6,7 @@ license that can be found in the LICENSE file or at
 https://developers.google.com/open-source/licenses/bsd
 */
 
-#include "unit-test.h"
+#include "u-reftable-basics.h"
 #include "lib-reftable.h"
 #include "reftable/basics.h"
 #include "reftable/reftable-error.h"

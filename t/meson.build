@@ -36,36 +36,43 @@ clar_sources = [
   'unit-tests/lib-reftable.c'
 ]
 
-clar_decls_h = custom_target(
-  input: clar_test_suites,
-  output: 'clar-decls.h',
-  command : [
-    shell,
-    meson.current_source_dir() + '/unit-tests/generate-clar-decls.sh',
-    '@OUTPUT@',
-    '@INPUT@',
-  ],
-  env: script_environment,
-)
-clar_sources += clar_decls_h
+clar_test_suite_headers = []
+clar_test_suite_timstamps = []
+
+foreach suite : clar_test_suites
+  header = custom_target(
+    input: suite,
+    output: [
+      '@BASENAME@.h',
+      '@BASENAME@.h.stamp',
+    ],
+    command: [
+      shell,
+      meson.current_source_dir() + '/unit-tests/generate-clar-decls.sh',
+      '@INPUT@',
+      '@OUTPUT1@',
+    ],
+    env: script_environment,
+  )
+
+  clar_test_suite_headers += header[0]
+  clar_test_suite_timstamps += header[1]
+endforeach
 
 clar_suite_h = custom_target(
-  input: clar_decls_h,
+  input: clar_test_suite_headers,
   output: 'clar.suite',
   command : [
     shell,
     meson.current_source_dir() + '/unit-tests/generate-clar-suites.sh',
-    '@INPUT@',
     '@OUTPUT@',
+    '@INPUT@',
   ],
   env: script_environment,
 )
 
 clar_unit_tests = executable('unit-tests',
-  sources: clar_sources + clar_test_suites,
-  c_args: [
-    '-DGIT_CLAR_DECLS_H="' + clar_decls_h.full_path() + '"',
-  ],
+  sources: clar_sources + clar_test_suites + clar_test_suite_headers,
   c_pch: '../tools/precompiled.h',
   link_with: static_library('clar',
     sources: [
